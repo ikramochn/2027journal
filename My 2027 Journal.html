@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My 2027 Journal</title>
+<meta name="claude:search" content="A 2027 life dashboard with habit tracker, daily, weekly and monthly planners, to-dos, workout and food logs, moodboards and reflections, in a soft floral style.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Nunito:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf1f3;--card:#fffafb;--ink:#4a2735;--mute:#8d6876;--rose:#b4476a;--petal:#f3cfd9;--leaf:#71866a;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#24151b;--card:#311e26;--ink:#f7e4ea;--mute:#c29daa;--rose:#e58aa8;--petal:#5a3443;--leaf:#a5bd9c;--on:#2b111b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#24151b;--card:#311e26;--ink:#f7e4ea;--mute:#c29daa;--rose:#e58aa8;--petal:#5a3443;--leaf:#a5bd9c;--on:#2b111b}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 16px 96px}
+h1,h2{font-family:'Cormorant Garamond',serif;margin:0}
+h1{font-size:2rem;color:var(--rose)}
+h2{font-size:1.25rem;margin-bottom:8px}
+section{background:var(--card);border:1px solid var(--petal);border-radius:28px 28px 10px 10px;padding:16px;margin-top:14px}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea,select{background:transparent;border:0;border-bottom:1px solid var(--petal);padding:6px 2px;min-width:0;width:100%}
+textarea{min-height:70px;resize:vertical}
+button{background:transparent;border:1px solid var(--petal);border-radius:99px;padding:5px 13px;cursor:pointer}
+button.on{background:var(--rose);border-color:var(--rose);color:var(--on)}
+:focus-visible{outline:2px solid var(--rose)}
+.row{display:flex;gap:8px;align-items:center;margin:7px 0}
+.row>input,.row>.g{flex:1}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.s{width:auto;max-width:42%;flex:none}
+small{color:var(--mute)}
+.done{text-decoration:line-through;color:var(--mute)}
+progress{width:100%;height:8px;accent-color:var(--rose)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal button{padding:6px 0;border-radius:12px}
+.scroll{overflow-x:auto}
+td{padding:2px;font-size:.8rem;white-space:nowrap}
+td i{display:block;width:12px;height:12px;border-radius:50%;background:var(--petal)}
+td i.y{background:var(--leaf)}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:99px 99px 10px 10px;display:block}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1px solid var(--petal);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;padding:6px 12px}
+</style></head><body>
+<main id="app"></main><nav id="nav"></nav>
+<script>
+const KEY='daftar2027';
+const id=()=>Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const at=s=>new Date(s+'T12:00');
+const add=(s,n)=>{const d=at(s);d.setDate(d.getDate()+n);return iso(d)};
+function seed(){
+const g=(n,max,u)=>({id:id(),n,now:0,max,u});
+const goals=[g('Complete and revise the Quran',60,'hizb'),g('Financial freedom',100,'%'),g('Buy a car',100,'%'),g('Business',10,'steps'),g('Grow in teaching',12,'wins'),g('Improve my languages',100,'lessons'),g('Health and body shape',150,'sessions')];
+const h=(n,min,i)=>({id:id(),n,min,g:goals[i].id});
+return{goals,habits:[h('Quran portion (memorise or revise)','One page',0),h('Language: 20 minutes','5 words',5),h('One business step','One idea or message',3),h('Log expenses','Last expense only',1),h('Movement or workout','10 minute walk',6)],tasks:[],days:{},weeks:{},months:{}};
+}
+let S,warn='';
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){warn='Couldn’t read saved data in this browser.'}
+S=S||seed();
+const EN={"ختم القرآن ومراجعته": "Complete and revise the Quran", "الحرية المالية": "Financial freedom", "شراء سيارة": "Buy a car", "البزنس": "Business", "التطور في التعليم": "Grow in teaching", "تحسين اللغات": "Improve my languages", "الصحة وشكل الجسم": "Health and body shape", "ورد القرآن (حفظ أو مراجعة)": "Quran portion (memorise or revise)", "صفحة واحدة": "One page", "لغة: 20 دقيقة": "Language: 20 minutes", "5 كلمات": "5 words", "خطوة في البزنس": "One business step", "فكرة أو رسالة": "One idea or message", "تسجيل المصاريف": "Log expenses", "آخر مصروف": "Last expense only", "حركة أو رياضة": "Movement or workout", "10 دقائق مشي": "10 minute walk", "حزب": "hizb", "خطوة": "steps", "إنجاز": "wins", "درس": "lessons", "حصة": "sessions", "٪": "%", "علوي": "Upper", "سفلي": "Lower", "كارديو": "Cardio", "راحة": "Rest"},tr=(o,k)=>{if(EN[o[k]])o[k]=EN[o[k]]};
+S.goals.forEach(g=>{tr(g,'n');tr(g,'u')});S.habits.forEach(h=>{tr(h,'n');tr(h,'min')});Object.values(S.days).forEach(d=>tr(d,'wo'));
+const now=iso(new Date());
+let D=now<'2027-01-01'?'2027-01-01':now,V='day',armed='';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));warn=''}catch(e){warn='Not saved: storage is full or blocked. Copy a backup.';document.getElementById('w').textContent=warn}}
+const day=d=>S.days[d]||(S.days[d]={h:{},meals:['','','',''],water:0});
+const week=()=>{const k=add(D,-at(D).getDay());return[k,S.weeks[k]||(S.weeks[k]={})]};
+const month=()=>{const k=D.slice(0,7);return S.months[k]||(S.months[k]={imgs:[]})};
+const root=p=>p[0]=='d'?day(D):p[0]=='w'?week()[1]:p[0]=='m'?month():S;
+function ref(path){const p=path.split('.');let o=root(p);const k=p.pop();p.slice(p[0]=='S'?1:1).forEach(x=>o=o[x]);return[o,k]}
+const val=p=>{const[o,k]=ref(p);return o[k]??''};
+const inp=(p,ph,t='text')=>`<input type="${t}" data-p="${p}" value="${esc(val(p))}" placeholder="${ph}" aria-label="${ph}">`;
+const area=(p,ph)=>`<textarea data-p="${p}" placeholder="${ph}" aria-label="${ph}">${esc(val(p))}</textarea>`;
+const btn=(a,t,on,x='')=>`<button data-a="${a}" data-x="${x}" class="${on?'on':''}">${t}</button>`;
+const del=(a,x)=>btn(a,armed==a+x?'Confirm delete':'×',0,x);
+const box=(t,c)=>`<section><h2>${t}</h2>${c}</section>`;
+const gname=g=>(S.goals.find(x=>x.id==g)||{}).n||'';
+const opts=sel=>`<option value="">No goal</option>`+S.goals.map(g=>`<option value="${g.id}" ${g.id==sel?'selected':''}>${esc(g.n)}</option>`).join('');
+const tasks=d=>S.tasks.map((t,i)=>[t,i]).filter(([t])=>t.d==d||(d==D&&!t.done&&t.d<d));
+const taskList=()=>tasks(D).map(([t,i])=>`<div class="row">${btn('tk','✓',t.done,i)}<div class="g ${t.done?'done':''}">${esc(t.t)} <small>${esc(gname(t.g))}</small></div>${btn('tom','Tomorrow',0,i)}${del('dt',i)}</div>`).join('')||'<small>No tasks yet. Add a small one.</small>';
+const views={
+day(){const d=day(D),n=S.habits.filter(h=>d.h[h.id]).length;
+return `<div class="row">${btn('go','Back',0,-1)}<input type="date" id="dt" value="${D}">${btn('go','Next',0,1)}</div>`
++box('My habits',`<div class="row"><small class="g">${n} of ${S.habits.length}. ${n?'Well done, showing up counts.':'Start with the smallest one.'}</small>${btn('hard','Hard day',S.hard)}</div>`+S.habits.map(h=>`<div class="row">${btn('hb','✓',d.h[h.id],h.id)}<div class="g">${esc(S.hard?h.min:h.n)}<br><small>${esc(S.hard?h.n:gname(h.g))}</small></div></div>`).join(''))
++box('Top three',[1,2,3].map(i=>inp('d.top'+i,'Priority '+i)).join(''))
++box('To-do list',taskList()+`<div class="row"><input id="nt" placeholder="New task" aria-label="New task"><select id="ng" class="s">${opts()}</select>${btn('nt','Add')}</div>`)
++box('Workout',`<div class="wrap">${['Upper','Lower','Cardio','Rest'].map(x=>btn('wo',x,d.wo==x,x)).join('')}</div>${inp('d.wn','Exercises, duration…')}`)
++box('Food',['Breakfast','Lunch','Dinner','Snack'].map((m,i)=>inp('d.meals.'+i,m)).join('')+`<div class="row"><span class="g">Glasses of water: ${d.water}</span>${btn('wa','−',0,-1)}${btn('wa','+',0,1)}</div>`)
++box('Before bed',`<div class="wrap">${['🌸','🙂','😐','😔','😴'].map(x=>btn('md',x,d.mood==x,x)).join('')}</div>${area('d.note','Something lovely or a lesson from today')}`)},
+week(){const[k]=week();
+return box('Weekly focus',inp('w.focus','The one thing that matters this week'))
++box('My days',[0,1,2,3,4,5,6].map(i=>{const x=add(k,i),d=S.days[x]||{h:{}},t=S.tasks.filter(t=>t.d==x);return `<div class="row"><div class="g">${at(x).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}<br><small>Habits ${Object.values(d.h).filter(Boolean).length}, tasks ${t.filter(t=>t.done).length}/${t.length}${d.wo?', '+d.wo:''}</small></div>${btn('open','Open',0,x)}</div>`}).join(''))
++box('Weekly review',area('w.review','What worked? What can I lighten?'))},
+month(){const m=month(),y=+D.slice(0,4),mo=+D.slice(5,7),len=new Date(y,mo,0).getDate(),days=[...Array(len)].map((_,i)=>D.slice(0,8)+String(i+1).padStart(2,'0'));
+return `<div class="row">${btn('mo','Back',0,-1)}<h2 class="g" style="text-align:center">${at(D).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2>${btn('mo','Next',0,1)}</div>`
++box('Calendar',`<div class="cal">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<small>${x}</small>`).join('')}${'<span></span>'.repeat(at(days[0]).getDay())}${days.map((x,i)=>btn('open',i+1,x==D,x)).join('')}</div>${area('m.plan','Plans and dates this month')}`)
++box('Habit grid',`<div class="scroll"><table>${S.habits.map(h=>`<tr><td>${esc(h.n)}</td>${days.map(x=>`<td><i title="${x}" class="${S.days[x]?.h[h.id]?'y':''}"></i></td>`).join('')}</tr>`).join('')}</table></div><small>Gaps are normal. Just try not to miss two days in a row.</small>`)
++box('Monthly moodboard',`${inp('m.words','Word or intention of the month')}<div class="imgs">${m.imgs.map((s,i)=>`<div><img src="${esc(s)}" alt="Inspiration photo">${del('di',i)}</div>`).join('')}</div><label>Add a photo <input type="file" accept="image/*" id="img"></label>`)
++box('Body this month',inp('m.weight','Weight (optional)'))
++box('Monthly reflection',area('m.r1','What am I proud of?')+area('m.r2','What held me back?')+area('m.r3','One step for next month'))},
+goals(){return box('2027 goals',S.goals.map((g,i)=>`<div class="row">${inp(`S.goals.${i}.n`,'Goal')}${del('dg',i)}</div><progress max="${+g.max||1}" value="${+g.now||0}"></progress><div class="row">${inp(`S.goals.${i}.now`,'Done so far','number')}<span>of</span>${inp(`S.goals.${i}.max`,'Goal','number')}${inp(`S.goals.${i}.u`,'Unit')}</div>`).join('')+btn('ag','New goal'))},
+set(){return box('My habits',S.habits.map((h,i)=>`<div class="row">${inp(`S.habits.${i}.n`,'Habit')}${del('dh',i)}</div><div class="row">${inp(`S.habits.${i}.min`,'Minimum version')}<select class="s" data-p="S.habits.${i}.g">${opts(h.g)}</select></div>`).join('')+btn('ah','New habit')+'<br><small>Five habits are enough to start.</small>')
++box('Backup',`<small>Your data stays in this browser only. Copy it once a week and keep it safe.</small><textarea id="bk" dir="ltr" placeholder="Paste a backup here to restore" aria-label="Backup text"></textarea><div class="wrap">${btn('cp','Copy my data')}${btn('rs',armed=='rs'?'Confirm: replace current':'Restore')}</div>`)}
+};
+const $=x=>document.getElementById(x);
+function render(){
+$('app').innerHTML=`<h1>My 2027 Journal</h1><small id="w">${warn}</small>`+views[V]();
+$('nav').innerHTML=[['day','Today'],['week','Week'],['month','Month'],['goals','Goals'],['set','My habits']].map(([a,t])=>btn('v',t,V==a,a)).join('');
+}
+document.addEventListener('input',e=>{const p=e.target.dataset.p;if(p){const[o,k]=ref(p);o[k]=e.target.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.id=='dt'&&t.value){D=t.value;render()}
+if(/\.(now|max)$/.test(t.dataset.p||''))render();
+if(t.id=='img'&&t.files[0]){const u=new FileReader();u.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,420/Math.max(i.width,i.height));c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);month().imgs.push(c.toDataURL('image/jpeg',.7));save();render()};i.src=u.result};u.readAsDataURL(t.files[0])}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,x}=b.dataset;
+if((/^d[tghi]$/.test(a)||a=='rs')&&armed!=(a=='rs'?a:a+x)){const keep=a=='rs'?$('bk').value:null;armed=a=='rs'?a:a+x;render();if(keep!==null)$('bk').value=keep;return}
+armed='';
+if(a=='v')V=x;
+else if(a=='go')D=add(D,+x);
+else if(a=='mo'){const d=at(D);d.setDate(1);d.setMonth(d.getMonth()+ +x);D=iso(d)}
+else if(a=='open'){D=x;V='day'}
+else if(a=='hb')day(D).h[x]=!day(D).h[x];
+else if(a=='hard')S.hard=!S.hard;
+else if(a=='wo')day(D).wo=day(D).wo==x?'':x;
+else if(a=='md')day(D).mood=x;
+else if(a=='wa')day(D).water=Math.max(0,day(D).water+ +x);
+else if(a=='nt'){const t=$('nt').value.trim();if(!t)return;S.tasks.push({t,d:D,g:$('ng').value})}
+else if(a=='tk')S.tasks[x].done=!S.tasks[x].done;
+else if(a=='tom')S.tasks[x].d=add(D,1);
+else if(a=='dt')S.tasks.splice(x,1);
+else if(a=='dg')S.goals.splice(x,1);
+else if(a=='dh')S.habits.splice(x,1);
+else if(a=='di')month().imgs.splice(x,1);
+else if(a=='ag')S.goals.push({id:id(),n:'',now:0,max:10,u:''});
+else if(a=='ah')S.habits.push({id:id(),n:'',min:'',g:''});
+else if(a=='cp'){const t=$('bk');t.value=JSON.stringify(S);t.select();try{await navigator.clipboard.writeText(t.value);b.textContent='Copied'}catch(e){b.textContent='Copy the selected text manually'}return}
+else if(a=='rs'){try{const n=JSON.parse($('bk').value);if(!n.habits||!n.goals||!n.tasks||!n.days)throw 0;S=n}catch(e){b.textContent='That backup isn’t valid';return}}
+save();render()});
+render();
+</script></body></html>
